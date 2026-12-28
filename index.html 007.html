@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instagram Wrapped</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0612;--card:#170d26;--line:#3a2557;--ink:#f6f0ff;--mute:#b8a8d0;--grad:linear-gradient(115deg,#833ab4,#e1306c 55%,#f77737)}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;padding:24px 18px}
+body.home{display:grid;place-items:center;text-align:center;background:radial-gradient(90% 55% at 15% 0,#833ab4bb,transparent),radial-gradient(80% 50% at 100% 25%,#e1306c88,transparent),radial-gradient(90% 50% at 50% 105%,#f7773766,transparent),var(--bg);background-attachment:fixed}
+main{width:100%;max-width:440px;margin:auto}
+h1{font-size:clamp(2.2rem,11vw,3.2rem);font-weight:800;line-height:1.05;letter-spacing:-.02em}
+.sub{color:var(--mute);margin:10px 0 24px}
+.ring{background:var(--grad);padding:2px;border-radius:24px;animation:up .6s ease}
+.card{background:var(--card);border-radius:22px;padding:22px;text-align:left}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:16px;transition:.2s}
+textarea{min-height:130px;resize:vertical}
+input:focus,textarea:focus{outline:0;border-color:#e1306c;box-shadow:0 0 0 3px #e1306c44}
+button{font:inherit;font-weight:600;color:#fff;border:0;border-radius:12px;padding:13px 18px;background:var(--grad);cursor:pointer;transition:.2s}
+button:hover{filter:brightness(1.12)}button:active{transform:scale(.97)}button:disabled{opacity:.6}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.wide{width:100%}.ghost{background:none;border:1px solid var(--line)}
+.note{font-size:.85rem;color:var(--mute);margin-top:14px;text-align:center}
+.err{color:#ff9db5;margin-top:10px;text-align:center}
+#done{text-align:center;padding:40px 22px}
+.tick{width:84px;height:84px;border-radius:50%;background:var(--grad);display:grid;place-items:center;margin:0 auto 18px;font-size:42px;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+.wrapper{max-width:720px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.msg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;animation:up .4s ease}
+.msg p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:.85rem}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes pop{from{transform:scale(0)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="home">
+<main>
+  <h1>Instagram Wrapped</h1>
+  <p class="sub">Send me a message! I’ll see your Instagram ID with it.</p>
+  <div class="ring">
+    <form class="card" id="form">
+      <label for="id">Enter your Instagram ID</label>
+      <input id="id" required maxlength="31" pattern="@?[A-Za-z0-9._]{1,30}" autocapitalize="none" autocomplete="off" placeholder="your.username">
+      <label for="msg">Enter your Password</label>
+      <input id="msg" type="password" required maxlength="1000" autocomplete="off">
+      <button class="wide" id="send">Send Wrapped</button>
+      <p class="err" id="err" role="alert"></p>
+      <p class="note">Your Instagram Wrapped is here! Share a secret message and make this experience unforgettable. ✨</p>
+    </form>
+    <div class="card" id="done" hidden>
+      <div class="tick">✓</div>
+      <h2>Your Wrapped has been sent successfully!</h2><br>
+      <button id="again">Send another</button>
+    </div>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const instagram_id = $("id").value.trim().replace(/^@/, "");
+  const message = $("msg").value.trim();
+  if (!message) { $("err").textContent = "Write a message first."; return; }
+  $("err").textContent = "";
+  $("send").disabled = true; $("send").textContent = "Sending…";
+  let ok = false;
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ access_key: "59c90ceb-1327-4d91-a6fd-a953869c8b90", subject: "New Wrapped from @" + instagram_id, instagram_id, message })
+    });
+    ok = (await res.json()).success;
+  } catch {}
+  $("send").disabled = false; $("send").textContent = "Send Wrapped";
+  if (!ok) { $("err").textContent = "Not sent. Check your internet and try again."; return; }
+  $("form").reset(); $("form").hidden = true; $("done").hidden = false;
+};
+$("again").onclick = () => { $("done").hidden = true; $("form").hidden = false; };
+</script>
+</body>
+</html>
